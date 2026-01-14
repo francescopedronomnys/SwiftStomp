@@ -8,7 +8,9 @@
 
 import Foundation
 import OSLog
+#if canImport(Reachability)
 import Reachability
+#endif
 import Combine
 
 let NULL_CHAR = "\u{00}"
@@ -28,7 +30,9 @@ public class SwiftStomp: NSObject {
     fileprivate var status : StompConnectionStatus = .socketDisconnected
     fileprivate var reconnectScheduler : Timer?
     fileprivate var reconnectTryCount = 0
+    #if canImport(Reachability)
     fileprivate var reachability : Reachability?
+    #endif
     fileprivate var hostIsReachabile = true
 
     /// Auto ping peroperties
@@ -94,6 +98,7 @@ public class SwiftStomp: NSObject {
     }
 
     private func initReachability(){
+        #if canImport(Reachability)
         if let reachability = try? Reachability(queueQoS: .utility, targetQueue: DispatchQueue(label: "swiftStomp.reachability"), notificationQueue: .global()) {
             reachability.whenReachable = { [weak self] _ in
                 self?.stompLog(type: .info, message: "Network IS reachable")
@@ -107,6 +112,7 @@ public class SwiftStomp: NSObject {
         } else {
             self.stompLog(type: .info, message: "Unable to create Reachability")
         }
+#endif // canImport(Reachability)
     }
 }
 
@@ -340,7 +346,9 @@ fileprivate extension SwiftStomp{
             reconnectScheduler = nil
         }
 
+#if canImport(Reachability)
         try? self.reachability?.startNotifier()
+        #endif
 
         DispatchQueue.main.async { [weak self] in
             self?.reconnectScheduler = Timer.scheduledTimer(withTimeInterval: 3, repeats: true){ [weak self] timer in
@@ -367,7 +375,9 @@ fileprivate extension SwiftStomp{
             connector.invalidate()
         }
 
+#if canImport(Reachability)
         self.reachability?.stopNotifier()
+        #endif
     }
 
 }

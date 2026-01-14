@@ -6,7 +6,8 @@ let package = Package(
     platforms: [
         .iOS(.v13),
         .macOS(.v10_15),
-        .tvOS(.v13)
+        .tvOS(.v13),
+        .watchOS(.v6)
     ],
     products: [
         .library(name: "SwiftStomp", targets: ["SwiftStomp"])
@@ -18,7 +19,7 @@ let package = Package(
         .target(
             name: "SwiftStomp",
             dependencies: [
-                .product(name: "Reachability", package: "Reachability.swift"),
+                .product(name: "Reachability", package: "Reachability.swift", condition: .when(platforms: [.iOS, .macOS, .tvOS])),
             ],
             path: "SwiftStomp"
         )
